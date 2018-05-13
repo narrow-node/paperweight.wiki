@@ -1,4 +1,4 @@
-# Welcome to the Paperweight Wiki
+# **Welcome to the Paperweight Wiki**
 
 This is the wiki maintained by Narrow Node Designers outlining specifics of game lore or in-game skilling guides 
 
