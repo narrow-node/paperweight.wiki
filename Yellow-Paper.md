@@ -47,13 +47,13 @@ Monoliths can also disrupt developer workflow. Due to high levels of dependency 
 
 For some time, the community of software developers have now embraced widespread adoption of APIs, which remedy some of these problems. APIs centralize operations for child applications providing a separation of duties, allowing applications to fail gracefully during unexpected behaviors. If a call made to `POST /auth` on an API crashes that API, the API will simply respond with a `500` response code, while the application calling it remains perfectly healthy. It also effectively siphons off unrelated codebases to streamline debugging as it's more clear where the problem was caused.
 
-API DIAGRAM
+![API Monoliths](https://github.com/narrow-node/paperweight/blob/master/wiki/R-D/diagrams/api-monolith.png "Monolithic architecture improved with APIs")
 
 However, this is not an end-all because it isn't modular enough. Instead of one monolithic application, there are now simply two, meanwhile the original application likely still has dozens of potentially non-dependent services to execute that will all fail if one does.
 
 Microservices split up a monolithic application into separate applications or nodes based on just one service. With our previous web application, we now have an entirely separate application that purely does encryption, an application for each sub-domain or endpoint on the site, and an application that sweeps logs into a separate folder. This way, if the encryption task fails for `auth.example.com`, it won't crash `portal.example.com` insofar as the latter was not dependent on the former.
 
-MICROSERVICE DIAGRAM
+![Microservices](https://github.com/narrow-node/paperweight/blob/master/wiki/R-D/diagrams/microservices.png "Microservices architecture")
 
 Ideally, microservices are as independent as possible. It should be a rare occurrence that a microservice calls a cousin microservice to perform an operation; doing so would be falling back into the bad habit of a building a monolith. If this is necessary, the application should expect the other to fail, and not halt user experience if a desired response was not received.
 
