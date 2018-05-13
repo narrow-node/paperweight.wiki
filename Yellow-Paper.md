@@ -1,0 +1,69 @@
+# Paperweight: RPG Fueled by Microservices Architecture
+
+This document aims to describe the technological architecture and programming practices planning to be used for development. A compilation of research will be articulated to describe what the underlying system of Paperweight will be like, so that there is a reference guide to settle future development disputes. This is the first of three stages in creating the game:
+- **Hypothesis**: Yellow Paper
+- **Thesis**: White Paper
+- **Synthesis**: Game Development
+
+What is written here is set in stone for the foreseeable future. As innovative technologies become more mature, they may be adopted upon developer consensus, so long as they don't contain frameworks that are explicitly condemned throughout. Technologies on the cutting edge will be tentatively entertained whereas outdated, bloated technologies will be considered blacklisted for integration.
+
+###### This page is for engine developers. To read about content development, please refer to the White Paper.
+
+## Table of Contents
+- [Introduction](#introduction)
+- [Technology](#technology)
+  - [Microservices](#microservices)
+  - [Non-blocking I/O](#non-blocking-io)
+- [Philosophy](#philosophy)
+- [Programming Practices](#programming-practices)
+
+## Introduction
+With recent explosions in uprising software engineering conventions for web applications prioritizing non-blocking I/O and highly modular scalability, there has never been a better time to write a polished infrastructure for an application utilizing copious task and event listeners. By programming to fit these very recent conventions, a project can be made to handle a myriad of traffic while still performing at great speeds. Promises, callbacks, and asynchronous functions now allow single-threaded applications to perform better than their multi-threaded counterparts at a lower computational cost.
+
+Paperweight is a RPG that will be centered around this infrastructure. Not only will each component of the game be split into a separate codebase so that it can horizontally scale, but every operation will be handled asynchronously to allow concurrent requests to be handled before any operation is necessarily complete. When a server is waiting for a player to perform a specific behavior, for example, it doesn't have to wait for the handshake tied to that behavior to occur in order to perform the next immediate operation. Rather, it will run tasks and then promise to run another set of related tasks afterwards, whenever the first task happens to finish, so that if a new connection is initiated in between the initial task and the promise, it can be handled in between the operations as opposed to _after_ both have been run synchronously.
+
+
+
+## Technology
+#### Microservices
+Historically, applications have been written as monoliths. Monoliths handle everything that the application needs; there is a task for writing queries to databases, there is a task for running a web server, tasks for encryption and security, tasks for automated publishing, etc. Every time a new feature is added, it is appended to a massive codebase in an existing project. 
+
+MONOLITH DIAGRAM
+
+Originally, applications were written this way because of the mere logical conclusion that tasks pertaining to one project should be mothered by one monolithic process. As software has had decades to grow, however, these presumptions have now proved to have been large oversights. A monolithic architecture has a multitude of drawbacks. For one, it makes the application extremely unreliable. If a website has a child encryption process that undergoes a fatal error, it will simultaneously halt usability for the rest of the site, or for an event loop sweeping log files, or for a database query fetching user data. These things likely had nothing to do whatsoever with the encryption task, but now the entire application will experience downtime because every service is running under the same process.
+
+FAIL MONOLITH DIAGRAM
+
+This is a maintenance nightmare. Writing proactive code almost becomes impossible as the application grows, because everything is lumped together and all dependent on nothing else failing, even if it's not necessary. A rowboat philosophy is employed with none of the benefits: if a "rower" doesn't do his part correctly, it severely affects the rest of the group - yet at the same time, if the rower does a great job, it doesn't affect the group at all, because the operations each rower is performing aren't necessarily dependent in the first place.
+
+Monoliths can also decrease developer workflow. Due to high levels of dependency throughout the application, changing one module may affect another, requiring all developers to have a relative understanding of all parts of the _entire_ application. This is simply unfeasible at scale, and will lead to developers writing bugs due to unforeseen links between operations.
+
+For some time, the community of software developers have now embraced widespread adoption of APIs, which remedy some of these problems. APIs centralize operations for child applications providing a separation of duties, allowing applications to fail gracefully during unexpected behaviors. If a call made to `POST /auth` on an API crashes that API, the API will simply respond with a `500` response code, while the application calling it remains perfectly healthy. It also effectively siphons off unrelated codebases to streamline debugging as it's more clear where the problem was caused.
+
+API DIAGRAM
+
+However, this is not an end-all because it isn't modular enough. Instead of one monolithic application, there are now simply two, meanwhile the original application likely still has dozens of potentially non-dependent services to execute that will all fail if one does.
+
+Microservices split up a monolithic application into separate applications or nodes based on just one service. With our previous web application, we now have an entirely separate application that purely does encryption, an application for each sub-domain or endpoint on the site, and an application that sweeps logs into a separate folder. This way, if the encryption task fails for `auth.example.com`, it won't crash `portal.example.com` insofar as the latter was not dependent on the former.
+
+MICROSERVICE DIAGRAM
+
+Ideally, microservices are as independent as possible. It should be a rare occurrence that a microservice calls a cousin microservice to perform an operation; doing so would be falling back into the bad habit of a building a monolith. If this is necessary, the application should expect the other to fail, and not halt user experience if a desired response was not received.
+
+Scaling is also very simple with microservices. Each application can now have its own dedicated host, utilizing horizontal scaling instead of just vertical scaling, which is exponentially more powerful, as each time a horizontal scale occurs another instance may also be vertically scaled.
+
+HORIZONTAL VS VERTICAL SCALING 
+
+#### Non-blocking I/O
+
+
+
+## Philosophy
+1) **Performance**: Paperweight needs to scale linearly in loading times at a target growth rate of zero as adoption increases. Consolidating the needs of the game into microservices in conjunction with handling each microservice with a load balancer that automatically creates new instances in relation to each instance's CPU usage will effectively eradicate the need to manually scale each microservice. *This means that each application will need to use dynamic abstraction to dictate decision-making, so that multiple instances of the application behave as a single node.*
+
+
+
+## Programming Practices
+Repositories will be written in [node.js](https://nodejs.org) and held to the conventions outlined in [node-best-practices](https://github.com/i0natan/nodebestpractices).
+
+#### Environments
