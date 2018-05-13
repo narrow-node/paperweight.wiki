@@ -3,9 +3,9 @@
 ###### This page is for engine developers. To read about content development, please refer to the White Paper.
 
 This document aims to describe the technological architecture and programming practices planning to be used for development. A compilation of research will be articulated to describe what the underlying system of Paperweight will be like, so that there is a reference guide to settle future development disputes. This is the first of three stages in creating the game:
-- **Hypothesis**: Yellow Paper
-- **Thesis**: White Paper
-- **Synthesis**: Game Development
+- **Hypothesis** Yellow Paper
+- **Thesis** White Paper
+- **Synthesis** Game Development
 
 What is written here is set in stone for the foreseeable future. As innovative technologies become more mature, they may be adopted upon developer consensus, so long as they don't contain frameworks that are explicitly condemned throughout. Technologies on the cutting edge will be tentatively entertained whereas outdated, bloated technologies will be considered blacklisted for integration.
 
@@ -16,6 +16,11 @@ What is written here is set in stone for the foreseeable future. As innovative t
   - [Non-blocking I/O](#non-blocking-io)
 - [Philosophy](#philosophy)
 - [Programming Practices](#programming-practices)
+  - [Staff](#staff)
+  - [Environments](#environments)
+  - [Deployment](#deployment)
+- [Potential Future Avenues](#potential-future-avenues)
+  - [Peer-to-Peer](#peer-to-peer)
 
 ## Introduction
 With recent explosions in uprising software engineering conventions for web applications prioritizing non-blocking I/O and highly modular scalability, there has never been a better time to write a polished infrastructure for an application utilizing copious task and event listeners. By programming to fit these very recent conventions, a project can be made to handle a myriad of traffic while still performing at great speeds. Promises, callbacks, and asynchronous functions now allow single-threaded applications to perform better than their multi-threaded counterparts at a lower computational cost.
@@ -58,10 +63,22 @@ HORIZONTAL VS VERTICAL SCALING
 
 
 ## Philosophy
-1) **Performance**: Paperweight needs to scale linearly in loading times at a target growth rate of zero as adoption increases. Consolidating the needs of the game into microservices in conjunction with handling each microservice with a load balancer that automatically creates new instances in relation to each instance's CPU usage will effectively eradicate the need to manually scale each microservice. *This means that each application will need to use dynamic abstraction to dictate decision-making, so that multiple instances of the application behave as a single node.*
+1) **Immersiveness** The game needs to have a transcendent quality that consumes the player instantly. 
+2) **Punctuality** Content needs to not have quirks or bugs on production, no matter how small. Thorough review and testing is a must for every feature addition.
+3) **Performance** Paperweight needs to scale linearly in loading times at a target growth rate of zero as adoption increases. Consolidating the needs of the game into microservices in conjunction with handling each microservice with a load balancer that automatically creates new instances in relation to each instance's CPU usage will effectively eradicate the need to manually scale each microservice. *This means that each application will need to use dynamic abstraction to dictate decision-making, so that multiple instances of the application behave as a single node.*
 
 ## Programming Practices
 Repositories will be written in [node.js](https://nodejs.org) and held to the conventions outlined in [node-best-practices](https://github.com/i0natan/nodebestpractices).
+
+#### Staff
+The project will inherit staff groups from Narrow Node, containing:
+- [Owners](https://github.com/orgs/narrow-node/teams/owners)
+- [Developers](https://github.com/orgs/narrow-node/teams/developers)
+  - [Designers](https://github.com/orgs/narrow-node/teams/designers)
+- [Moderators](https://github.com/orgs/narrow-node/teams/moderators)
+- [QA](https://github.com/orgs/narrow-node/teams/qa)
+
+`Designers` are primarily responsible for wiki and content creation. but won't be writing any code.
 
 #### Environments
 Each microservice repository will contain three branches:
@@ -69,8 +86,27 @@ Each microservice repository will contain three branches:
 - `staging`
 - `development`
 
-#### Staff
-The project will contain the following staff groups:
-- [Owners](https://github.com/orgs/narrow-node/teams/owners)
-- [Developers](https://github.com/orgs/narrow-node/teams/developers)
-- [Developers](https://github.com/orgs/narrow-node/teams/developers)
+The `master` branch runs the production worlds, `staging` is for the `QA` team to test new features, and the `development` branches contain hotfixes of recent changes from developers.
+
+A merge can never occur from `development` to `master` or backwards down the list. The only merges that can occur is from `development` to `staging`, and then later `staging` to `master`, but a single merge from `development` => `staging` => `master` is never allowed. 
+
+An `Owner` must approve a merge to `master` on any repo.
+
+`Developers` are encouraged to host their local cloned repository of `development` using a LAN client such as [Hamachi](https://www.vpn.net/) before pushing changes to the branch.
+
+#### Deployment
+Every production microservice instance will automatically restart for ~thirty seconds every 24 hours during the hour that has the lowest amount of traffic. The worlds will have an automatic countdown indicating that a system update will take place so that players are aware the servers will be restarted. This will be done two-fold:
+- To ensure the microservices continue to run with low memory and thus quickly
+- To run accountability checks before restarting
+
+DEPLOYMENT DAY CALENDAR DIAGRAM
+
+One of these accountability checks will be to attempt to pull any changes from its repository's `master` branch. This ensures that if an update pack has been approved for `master`, it will automatically be integrated within the day. If an update has occurred after the restart, the world will automatically broadcast a link to a list of the new features to all players logging in for the first time since the update.
+
+Some, but not all of the other accountability checks will include:
+- Renewing any SSL certificates if they are expired (expires every three months)
+
+## Potential Future Avenues
+
+#### Peer-to-Peer
+In the current 5-10 year time frame, cloud computing technology is likely the best option for overall user experience. Paperweight may eventually be run on a peer-to-peer network utilizing blockchain technology once it becomes more mature. This would actually be better for scale, since the players using the game would be hosting exactly what they are costing the rest of the network. This is perfectly precise scaling. Since it would also be a truly serverless architecture, the economic cost of maintenance for the `Owners` would effectively be reduced to nothing. Deployment on that sort of platform, however, would become seemingly impossible.
