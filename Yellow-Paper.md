@@ -17,8 +17,11 @@ What is written here is set in stone for the foreseeable future. As innovative t
 - [Philosophy](#philosophy)
 - [Programming Practices](#programming-practices)
   - [Staff](#staff)
+  - [Repositories](#repositories)
   - [Environments](#environments)
   - [Deployment](#deployment)
+  - [Monitors](#monitors)
+  - [Unit Tests](#unit-tests)
 - [Potential Future Avenues](#potential-future-avenues)
   - [Peer-to-Peer](#peer-to-peer)
 
@@ -29,14 +32,14 @@ Paperweight is a RPG that will be centered around this infrastructure. Not only 
 
 
 ## Technology
-#### Microservices
+### Microservices
 Historically, applications have been written as monoliths. Monoliths handle everything that the application needs; there is a task for writing queries to databases, there is a task for running a web server, tasks for encryption and security, tasks for automated publishing, etc. Every time a new feature is added, it is appended to a massive codebase in an existing project. 
 
-MONOLITH DIAGRAM
+![Monolith](wiki/diagrams/R-D/monolith.png)
 
 Originally, applications were written this way because of the mere logical conclusion that tasks pertaining to one project should be mothered by one monolithic process. As software has had decades to grow, however, these presumptions are now proved to have been large oversights. A monolithic architecture has a multitude of drawbacks. For one, it makes the application extremely unreliable. If a website has a child encryption process that undergoes a fatal error, it will simultaneously halt usability for the rest of the site, or for an event loop sweeping log files, or for a database query fetching user data. These things likely had nothing to do whatsoever with the encryption task crashing, but now the entire application will experience downtime because every service is running under the same process.
 
-FAIL MONOLITH DIAGRAM
+![Monolith](wiki/diagrams/R-D/monolith-fail.png)
 
 This is a maintenance nightmare. Writing proactive code almost becomes impossible as the application grows, because everything is lumped together and all dependent on nothing else failing, even if it's not necessary. A rowboat philosophy is employed with none of the benefits: if a "rower" doesn't do his part correctly, it severely affects the rest of the group - yet at the same time, if the rower does a great job, it doesn't affect the group at all, because the operations each rower is performing aren't necessarily inter-dependent in the first place.
 
@@ -58,9 +61,8 @@ Scaling is also very simple with microservices. Each application can now have it
 
 HORIZONTAL VS VERTICAL SCALING 
 
-#### Non-blocking I/O
-
-
+### Non-blocking I/O
+If you are new to this concept, Ryan Dahl, the founder of node.js, explains it very well in his [original presentation](https://www.youtube.com/watch?v=ztspvPYybIY).
 
 ## Philosophy
 1) **Immersiveness** The game needs to have a transcendent quality that consumes the player instantly. 
@@ -68,9 +70,8 @@ HORIZONTAL VS VERTICAL SCALING
 3) **Performance** Paperweight needs to scale linearly in loading times at a target growth rate of zero as adoption increases. Consolidating the needs of the game into microservices in conjunction with handling each microservice with a load balancer that automatically creates new instances in relation to each instance's CPU usage will effectively eradicate the need to manually scale each microservice. *This means that each application will need to use dynamic abstraction to dictate decision-making, so that multiple instances of the application behave as a single node.*
 
 ## Programming Practices
-Repositories will be written in [node.js](https://nodejs.org) and held to the conventions outlined in [node-best-practices](https://github.com/i0natan/nodebestpractices).
 
-#### Staff
+### Staff
 The project will inherit staff groups from Narrow Node, containing:
 - [Owners](https://github.com/orgs/narrow-node/teams/owners)
 - [Developers](https://github.com/orgs/narrow-node/teams/developers)
@@ -80,13 +81,25 @@ The project will inherit staff groups from Narrow Node, containing:
 
 `Designers` are primarily responsible for wiki and content creation. but won't be writing any code.
 
-#### Environments
+### Repositories
+Repositories will be written in [node.js](https://nodejs.org) and held to the conventions outlined in [nodebestpractices](https://github.com/i0natan/nodebestpractices).
+
+Each repository is a microservice. Repositories will be split up into the following:
+- [`paper-portal`](https://github.com/narrow-node/paper-portal)
+- [`paper-forum`](https://github.com/narrow-node/paper-forum)
+- [`paper-world`](https://github.com/narrow-node/paper-world)
+- [`paper-cli`](https://github.com/narrow-node/paper-cli)
+- [`paper-monitor`](https://github.com/narrow-node/paper-monitor)
+
+Please read their respective READMEs for more information about any of them. `Developers` are encouraged to specialize on just one repository so that they can understand the infrastructure very well, without having to learn the complete scope of the entire game.
+
+### Environments
 Each microservice repository will contain three branches:
 - `master`
 - `staging`
 - `development`
 
-The `master` branch runs the production worlds, `staging` is for the `QA` team to test new features, and the `development` branches contain hotfixes of recent changes from developers.
+The `master` branch runs the production worlds, `staging` is for the `QA` team to test new features, and the `development` branches contain hotfixes of recent changes.
 
 A merge can never occur from `development` to `master` or backwards down the list. The only merges that can occur is from `development` to `staging`, and then later `staging` to `master`, but a single merge from `development` => `staging` => `master` is never allowed. 
 
@@ -94,7 +107,7 @@ An `Owner` must approve a merge to `master` on any repo.
 
 `Developers` are encouraged to host their local cloned repository of `development` using a LAN client such as [Hamachi](https://www.vpn.net/) before pushing changes to the branch.
 
-#### Deployment
+### Deployment
 Every production microservice instance will automatically restart for ~thirty seconds every 24 hours during the hour that has the lowest amount of traffic. The worlds will have an automatic countdown indicating that a system update will take place so that players are aware the servers will be restarted. This will be done two-fold:
 - To ensure the microservices continue to run with low memory and thus quickly
 - To run accountability checks before restarting
@@ -106,7 +119,18 @@ One of these accountability checks will be to attempt to pull any changes from i
 Some, but not all of the other accountability checks will include:
 - Renewing any SSL certificates if they are expired (expires every three months)
 
+### Monitors
+Each microservice will be run with npm's [forever](https://www.npmjs.com/package/forever) to ensure the application is always running. If the application undergoes a fatal crash, forever will restart the application at its most recent stable state.
+
+The instance that each microservice is running on will have a custom built monitoring application (see [`paper-monitor`](https://github.com/narrow-node/paper-monitor)) ensuring application health and logging things such as CPU usage every 5 minutes.
+
+### Unit Tests
+Before any push occurs, systematic, consistent [unit testing](http://softwaretestingfundamentals.com/unit-testing) should be employed:
+- Test each feature at least once since your last push
+- Run [`ESLint`](https://eslint.org/docs/user-guide/getting-started) to ensure all code aligns with the repository's preset conventions
+- Perform a quick load test with npm's [`loadtest`](https://npmjs.com/package/loadtest) to test performance
+
 ## Potential Future Avenues
 
-#### Peer-to-Peer
-In the current 5-10 year time frame, cloud computing technology is likely the best option for overall user experience. Paperweight may eventually be run on a peer-to-peer network utilizing blockchain technology once it becomes more mature. This would actually be better for scale, since the players using the game would be hosting exactly what they are costing the rest of the network. This is perfectly precise scaling. Since it would also be a truly serverless architecture, the economic cost of maintenance for the `Owners` would effectively be reduced to nothing. Deployment on that sort of platform, however, would become seemingly impossible.
+### Peer-to-Peer
+In the current 5-10 year time frame, cloud computing technology is likely the best option for overall user experience. Paperweight may eventually be run on a peer-to-peer network utilizing blockchain technology once their frameworks become more mature. This would actually be better for scale, since the players using the game would be hosting exactly what they are costing the rest of the network. This is perfectly precise scaling. Since it would also be a truly serverless architecture, the economic cost of maintenance for the `Owners` would effectively be reduced to nothing. Deployment on that sort of platform, however, would become seemingly impossible.
