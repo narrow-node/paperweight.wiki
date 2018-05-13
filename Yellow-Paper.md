@@ -35,11 +35,11 @@ Paperweight is a RPG that will be centered around this infrastructure. Not only 
 ### Microservices
 Historically, applications have been written as monoliths. Monoliths handle everything that the application needs; there is a task for writing queries to databases, there is a task for running a web server, tasks for encryption and security, tasks for automated publishing, etc. Every time a new feature is added, it is appended to a massive codebase in an existing project. 
 
-![Monolith](wiki/diagrams/R-D/monolith.png)
+![Monolith](https://github.com/narrow-node/paperweight/blob/master/wiki/R-D/diagrams/monolith.png "Monolithic architecture")
 
 Originally, applications were written this way because of the mere logical conclusion that tasks pertaining to one project should be mothered by one monolithic process. As software has had decades to grow, however, these presumptions are now proved to have been large oversights. A monolithic architecture has a multitude of drawbacks. For one, it makes the application extremely unreliable. If a website has a child encryption process that undergoes a fatal error, it will simultaneously halt usability for the rest of the site, or for an event loop sweeping log files, or for a database query fetching user data. These things likely had nothing to do whatsoever with the encryption task crashing, but now the entire application will experience downtime because every service is running under the same process.
 
-![Monolith](wiki/diagrams/R-D/monolith-fail.png)
+![Monolith Fatal Error](https://github.com/narrow-node/paperweight/blob/master/wiki/R-D/diagrams/monolith-fail.png "Monolithic architecture under fatal crash conditions")
 
 This is a maintenance nightmare. Writing proactive code almost becomes impossible as the application grows, because everything is lumped together and all dependent on nothing else failing, even if it's not necessary. A rowboat philosophy is employed with none of the benefits: if a "rower" doesn't do his part correctly, it severely affects the rest of the group - yet at the same time, if the rower does a great job, it doesn't affect the group at all, because the operations each rower is performing aren't necessarily inter-dependent in the first place.
 
