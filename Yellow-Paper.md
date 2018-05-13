@@ -1,6 +1,6 @@
 # Paperweight: RPG Fueled by Microservices Architecture
 
-###### This page is for engine developers. To read about content development, please refer to the White Paper.
+###### :warning: This page is for engine developers. To read about content development, please refer to the White Paper.
 
 This document aims to describe the technological architecture and programming practices planning to be used for development. A compilation of research will be articulated to describe what the underlying system of Paperweight will be like, so that there is a reference guide to settle future development disputes. This is the first of three stages in creating the game:
 - **Hypothesis** Yellow Paper
