@@ -1,0 +1,4 @@
+- [Home](https://github.com/narrow-node/paperweight/wiki)
+- Overview
+  - [Yellow Paper](https://github.com/narrow-node/paperweight/wiki/Yellow-Paper)
+  - [White Paper](https://github.com/narrow-node/paperweight/wiki/Yellow-Paper)
