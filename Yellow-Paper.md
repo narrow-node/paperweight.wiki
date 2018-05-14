@@ -59,7 +59,7 @@ Ideally, microservices are as independent as possible. It should be a rare occur
 
 Scaling is also very simple with microservices. Each application can now have its own dedicated host, utilizing horizontal scaling instead of just vertical scaling, which is exponentially more powerful, as each time a horizontal scale occurs another instance may also be vertically scaled.
 
-HORIZONTAL VS VERTICAL SCALING 
+![Horizontal scaling](https://github.com/narrow-node/paperweight/blob/master/wiki/R-D/diagrams/horizontal-scaling.svg "Horizontal scaling is more powerful than vertical scaling")
 
 ### Non-blocking I/O
 If you are new to this concept, Ryan Dahl, the founder of node.js, explains it very well in his [original presentation](https://www.youtube.com/watch?v=ztspvPYybIY).
@@ -112,7 +112,7 @@ Every production microservice instance will automatically restart for ~thirty se
 - To ensure the microservices continue to run with low memory and thus quickly
 - To run accountability checks before restarting
 
-DEPLOYMENT DAY CALENDAR DIAGRAM
+![Auto-deploy microservices](https://github.com/narrow-node/paperweight/blob/master/wiki/R-D/diagrams/daily-deployment.svg "Deployment will auto-occur during low traffic hours")
 
 One of these accountability checks will be to attempt to pull any changes from its repository's `master` branch. This ensures that if an update pack has been approved for `master`, it will automatically be integrated within the day. If an update has occurred after the restart, the world will automatically broadcast a link to a list of the new features to all players logging in for the first time since the update.
 
