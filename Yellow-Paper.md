@@ -127,7 +127,7 @@ Unfortunately, since the world server [`paper-world`](https://github.com/narrow-
 ### Monitors
 Each microservice will be run with npm's [forever](https://www.npmjs.com/package/forever) to ensure the application is always running. If the application undergoes a fatal crash, forever will restart the application at its most recent stable state.
 
-The instance that each microservice is running on will have a custom built monitoring application (see [`paper-monitor`](https://github.com/narrow-node/paper-monitor)) ensuring application health and logging things such as CPU usage every 5 minutes.
+The instance that each microservice is running on will have a custom-built monitoring application (see [`paper-monitor`](https://github.com/narrow-node/paper-monitor)) ensuring application health and logging things such as CPU usage every 5 minutes.
 
 ### Unit Tests
 Before any push occurs, systematic, consistent [unit testing](http://softwaretestingfundamentals.com/unit-testing) should be employed:
