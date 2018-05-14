@@ -69,6 +69,7 @@ If you are new to this concept, Ryan Dahl, the founder of node.js, explains it v
 1) **Immersiveness** The game needs to have a transcendent quality that consumes the player instantly. 
 2) **Punctuality** Content needs to not have quirks or bugs on production, no matter how small. Thorough review and testing is a must for every feature addition.
 3) **Performance** Paperweight needs to scale linearly in loading times at a target growth rate of zero as adoption increases. Consolidating the needs of the game into microservices in conjunction with handling each microservice with a load balancer that automatically creates new instances in relation to each instance's CPU usage will effectively eradicate the need to manually scale each microservice. *This means that each application will need to use dynamic abstraction to dictate decision-making, so that multiple instances of the application behave as a single node.*
+4) **Patience** Things worthwhile take time. Calm the hell down.
 
 ## Programming Practices
 ###### :bell: Staff roles will be mentioned in this section. See [Staff](https://github.com/narrow-node/project-guidebook#staff) in the Narrow Node Project Guidebook. 
