@@ -20,6 +20,7 @@ What is written here is set in stone for the foreseeable future. As innovative t
   - [Repositories](#repositories)
   - [Environments](#environments)
   - [Deployment](#deployment)
+  - [Hosting](#hosting)
   - [Monitors](#monitors)
   - [Unit Tests](#unit-tests)
 - [Potential Future Avenues](#potential-future-avenues)
@@ -70,16 +71,7 @@ If you are new to this concept, Ryan Dahl, the founder of node.js, explains it v
 3) **Performance** Paperweight needs to scale linearly in loading times at a target growth rate of zero as adoption increases. Consolidating the needs of the game into microservices in conjunction with handling each microservice with a load balancer that automatically creates new instances in relation to each instance's CPU usage will effectively eradicate the need to manually scale each microservice. *This means that each application will need to use dynamic abstraction to dictate decision-making, so that multiple instances of the application behave as a single node.*
 
 ## Programming Practices
-
-### Staff
-The project will inherit staff groups from Narrow Node, containing:
-- [Owners](https://github.com/orgs/narrow-node/teams/owners)
-- [Developers](https://github.com/orgs/narrow-node/teams/developers)
-  - [Designers](https://github.com/orgs/narrow-node/teams/designers)
-- [Moderators](https://github.com/orgs/narrow-node/teams/moderators)
-- [QA](https://github.com/orgs/narrow-node/teams/qa)
-
-`Designers` are primarily responsible for wiki and content creation. but won't be writing any code.
+###### :bell: Staff roles will be mentioned in this section. See [Staff](https://github.com/narrow-node/project-guidebook#staff) in the Narrow Node Project Guidebook. 
 
 ### Repositories
 Repositories will be written in [node.js](https://nodejs.org) and held to the conventions outlined in [nodebestpractices](https://github.com/i0natan/nodebestpractices).
@@ -109,8 +101,8 @@ An `Owner` must approve a merge to `master` on any repo.
 
 ### Deployment
 Every production microservice instance will automatically restart for ~thirty seconds every 24 hours during the hour that has the lowest amount of traffic. The worlds will have an automatic countdown indicating that a system update will take place so that players are aware the servers will be restarted. This will be done two-fold:
-- To ensure the microservices continue to run with low memory and thus quickly
-- To run accountability checks before restarting
+1. To ensure the microservices continue to run with low memory and thus quickly
+2. To run accountability checks before restarting
 
 ![Auto-deploy microservices](https://github.com/narrow-node/paperweight/blob/master/wiki/R-D/diagrams/daily-deployment.svg "Deployment will auto-occur during low traffic hours")
 
@@ -118,6 +110,18 @@ One of these accountability checks will be to attempt to pull any changes from i
 
 Some, but not all of the other accountability checks will include:
 - Renewing any SSL certificates if they are expired (expires every three months)
+
+### Hosting
+Each repository will be run on the cloud. The following repositories will each have their own load balancer:
+- [`paper-portal`](https://github.com/narrow-node/paper-portal)
+- [`paper-forum`](https://github.com/narrow-node/paper-forum)
+- [`paper-cli`](https://github.com/narrow-node/paper-cli)
+
+Each load balancer will employ auto-scaling when the instances being run behind the balancer reach a CPU usage target range of 25-80%. This means that if there are two instances running [`paper-portal`](https://github.com/narrow-node/paper-portal) at a CPU usage of 15% each, one instance will be dropped. Whereas if that one instance then exceeds 90%, an instance will automatically run up in conjunction with the first. This ensures that:
+1. The economic cost will only equal to what is being used
+2. The performance will not suffer under heavy traffic load 
+
+Unfortunately, since the world server [`paper-world`](https://github.com/narrow-node/paper-world) preserves state, it likely cannot be run off of a load balancer. For it, a new instance will be manually created for each world. Once it is determined how many players [`paper-cli`](https://github.com/narrow-node/paper-cli) can render on the screen at once, the respective CPU/RAM/Bandwidth the world server is using will be referenced. These target usages will then become the template for the specs of each instance that the worlds will be running on. Then, the world servers will have a limit of the amount of players they can support while still performing well.
 
 ### Monitors
 Each microservice will be run with npm's [forever](https://www.npmjs.com/package/forever) to ensure the application is always running. If the application undergoes a fatal crash, forever will restart the application at its most recent stable state.
