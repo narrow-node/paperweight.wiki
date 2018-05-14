@@ -117,8 +117,8 @@ Each repository will be run on the cloud. The following repositories will each h
 - [`paper-forum`](https://github.com/narrow-node/paper-forum)
 - [`paper-cli`](https://github.com/narrow-node/paper-cli)
 
-Each load balancer will employ auto-scaling when the instances being run behind the balancer reach a CPU usage target range of 25-80%. This means that if there are two instances running [`paper-portal`](https://github.com/narrow-node/paper-portal) at a CPU usage of 15% each, one instance will be dropped. Whereas if that one instance then exceeds 90%, an instance will automatically run up in conjunction with the first. This ensures that:
-1. The economic cost will only equal to what is being used
+Each load balancer will employ auto-scaling when the instances being run behind the balancer reach a CPU usage target range of 25-80%. This means that if there are two instances running [`paper-portal`](https://github.com/narrow-node/paper-portal) at a CPU usage of 15% each, one instance will be dropped. Whereas if that one instance suddenly spikes to 90%, an instance will automatically run up in conjunction with the first. This ensures that:
+1. The economic cost will never exceed more than what is being used
 2. The performance will not suffer under heavy traffic load 
 
 Unfortunately, since the world server [`paper-world`](https://github.com/narrow-node/paper-world) preserves state, it likely cannot be run off of a load balancer. For it, a new instance will be manually created for each world. Once it is determined how many players [`paper-cli`](https://github.com/narrow-node/paper-cli) can render on the screen at once, the respective CPU/RAM/Bandwidth the world server is using will be referenced. These target usages will then become the template for the specs of each instance that the worlds will be running on. Then, the world servers will have a limit of the amount of players they can support while still performing well.
